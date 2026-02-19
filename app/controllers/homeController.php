@@ -6,8 +6,17 @@ class HomeController {
     private $db;
     
     public function __construct() {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
         $database = new Database();
-        $this->db = $database->connect($_SESSION['db_username'], $_SESSION['db_password']);
+        $this->db = $database->connectFromSession();
+
+        if ($this->db === false) {
+            header('Location: ' . url('login'));
+            exit;
+        }
     }
     
     public function index() {

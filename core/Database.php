@@ -1,9 +1,24 @@
 
 <?php
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/Encrypt.php';
 
 class Database {
     private $conn;
+
+    public function connectFromSession() {
+        if (!isset($_SESSION['db_username']) || !isset($_SESSION['db_password'])) {
+            return false;
+        }
+
+        $username = $_SESSION['db_username'];
+
+        // Desencriptamos la contraseña
+        $password = Encrypt::decrypt($_SESSION['db_password']);
+
+        return $this->connect($username, $password);
+
+    }
     
     public function connect($username = null, $password = null) {
         try {
@@ -37,7 +52,7 @@ class Database {
             foreach ($grants as $grant) {
                 $grant = strtoupper($grant);
                 
-                // Verificar si tiene ALL PRIVILEGES
+                // Verificar si es admin
                 if (strpos($grant, 'ALL PRIVILEGES') !== false) {
                     $permissions['role'] = 'admin';
                     $permissions['can_select'] = true;
