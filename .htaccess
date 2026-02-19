@@ -1,0 +1,44 @@
+# Habilitar rewrite engine
+RewriteEngine On
+RewriteBase /AutosCRUD/
+
+# Si el archivo o carpeta no existe físicamente, mándalo al index.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php?url=$1 [L,QSA]
+
+
+# Configuración de seguridad
+<Files "*.php">
+    Order Allow,Deny
+    Allow from all
+</Files>
+
+# Prevenir acceso a archivos de configuración
+<FilesMatch "^(database|config)\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Configuración de errores
+php_flag display_errors Off
+php_flag log_errors On
+
+# Configuración de charset
+AddDefaultCharset UTF-8
+
+# Comprimir archivos
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript
+</IfModule>
+
+# Cache de archivos estáticos
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
